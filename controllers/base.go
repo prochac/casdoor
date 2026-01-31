@@ -16,6 +16,7 @@ package controllers
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"time"
 
@@ -264,21 +265,20 @@ func (c *ApiController) setExpireForSession(cookieExpireInHours int64) {
 }
 
 func wrapActionResponse(affected bool, e ...error) *Response {
-	if len(e) != 0 && e[0] != nil {
-		return &Response{Status: "error", Msg: e[0].Error()}
-	} else if affected {
-		return &Response{Status: "ok", Msg: "", Data: "Affected"}
-	} else {
+	if err := errors.Join(e...); err != nil {
+		return &Response{Status: "error", Msg: err.Error()}
+	}
+	if !affected {
 		return &Response{Status: "ok", Msg: "", Data: "Unaffected"}
 	}
+	return &Response{Status: "ok", Msg: "", Data: "Affected"}
 }
 
 func wrapErrorResponse(err error) *Response {
-	if err == nil {
-		return &Response{Status: "ok", Msg: ""}
-	} else {
+	if err != nil {
 		return &Response{Status: "error", Msg: err.Error()}
 	}
+	return &Response{Status: "ok", Msg: ""}
 }
 
 func (c *ApiController) Finish() {

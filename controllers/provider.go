@@ -146,6 +146,9 @@ func (c *ApiController) requireProviderPermission(provider *object.Provider) boo
 	if isGlobalAdmin {
 		return true
 	}
+	if user == nil {
+		return false
+	}
 
 	if provider.Owner == "admin" || user.Owner != provider.Owner {
 		c.ResponseError(c.T("auth:Unauthorized operation"))

@@ -301,93 +301,45 @@ func GetPaymentProvider(p *Provider) (pp.PaymentProvider, error) {
 		}
 	}
 	typ := p.Type
-	if typ == "Dummy" {
-		pp, err := pp.NewDummyPaymentProvider()
-		if err != nil {
-			return nil, err
-		}
-		return pp, nil
-	} else if typ == "Alipay" {
-		if p.Metadata != "" {
-			// alipay provider store rootCert's name in metadata
-			rootCert, err := GetCert(util.GetId(p.Owner, p.Metadata))
-			if err != nil {
-				return nil, err
-			}
-			if rootCert == nil {
-				return nil, fmt.Errorf("the cert: %s does not exist", p.Metadata)
-			}
-			pp, err := pp.NewAlipayPaymentProvider(p.ClientId, cert.Certificate, cert.PrivateKey, rootCert.Certificate, rootCert.PrivateKey)
-			if err != nil {
-				return nil, err
-			}
-			return pp, nil
-		} else {
+	switch typ {
+	case "Dummy":
+		return pp.NewDummyPaymentProvider()
+	case "Alipay":
+		if p.Metadata == "" {
 			return nil, fmt.Errorf("the metadata of alipay provider is empty")
 		}
-	} else if typ == "GC" {
+		// alipay provider store rootCert's name in metadata
+		rootCert, err := GetCert(util.GetId(p.Owner, p.Metadata))
+		if err != nil {
+			return nil, err
+		}
+		if rootCert == nil {
+			return nil, fmt.Errorf("the cert: %s does not exist", p.Metadata)
+		}
+		return pp.NewAlipayPaymentProvider(p.ClientId, cert.Certificate, cert.PrivateKey, rootCert.Certificate, rootCert.PrivateKey)
+	case "GC":
 		return pp.NewGcPaymentProvider(p.ClientId, p.ClientSecret, p.Host), nil
-	} else if typ == "WeChat Pay" {
-		pp, err := pp.NewWechatPaymentProvider(p.ClientId, p.ClientSecret, p.ClientId2, cert.Certificate, cert.PrivateKey)
-		if err != nil {
-			return nil, err
-		}
-		return pp, nil
-	} else if typ == "PayPal" {
-		pp, err := pp.NewPaypalPaymentProvider(p.ClientId, p.ClientSecret)
-		if err != nil {
-			return nil, err
-		}
-		return pp, nil
-	} else if typ == "Stripe" {
-		pp, err := pp.NewStripePaymentProvider(p.ClientId, p.ClientSecret)
-		if err != nil {
-			return nil, err
-		}
-		return pp, nil
-	} else if typ == "AirWallex" {
-		pp, err := pp.NewAirwallexPaymentProvider(p.ClientId, p.ClientSecret)
-		if err != nil {
-			return nil, err
-		}
-		return pp, nil
-	} else if typ == "Balance" {
-		pp, err := pp.NewBalancePaymentProvider()
-		if err != nil {
-			return nil, err
-		}
-		return pp, nil
-	} else if typ == "Polar" {
-		pp, err := pp.NewPolarPaymentProvider(p.ClientSecret)
-		if err != nil {
-			return nil, err
-		}
-		return pp, nil
-	} else if typ == "Paddle" {
-		pp, err := pp.NewPaddlePaymentProvider(p.ClientSecret)
-		if err != nil {
-			return nil, err
-		}
-		return pp, nil
-	} else if typ == "FastSpring" {
-		pp, err := pp.NewFastSpringPaymentProvider(p.ClientId, p.ClientSecret, p.Host)
-		if err != nil {
-			return nil, err
-		}
-		return pp, nil
-	} else if typ == "Lemon Squeezy" {
-		pp, err := pp.NewLemonSqueezyPaymentProvider(p.ClientId, p.ClientSecret)
-		if err != nil {
-			return nil, err
-		}
-		return pp, nil
-	} else if typ == "Adyen" {
-		pp, err := pp.NewAdyenPaymentProvider(p.ClientSecret, p.ClientId2)
-		if err != nil {
-			return nil, err
-		}
-		return pp, nil
-	} else {
+	case "WeChat Pay":
+		return pp.NewWechatPaymentProvider(p.ClientId, p.ClientSecret, p.ClientId2, cert.Certificate, cert.PrivateKey)
+	case "PayPal":
+		return pp.NewPaypalPaymentProvider(p.ClientId, p.ClientSecret)
+	case "Stripe":
+		return pp.NewStripePaymentProvider(p.ClientId, p.ClientSecret)
+	case "AirWallex":
+		return pp.NewAirwallexPaymentProvider(p.ClientId, p.ClientSecret)
+	case "Balance":
+		return pp.NewBalancePaymentProvider()
+	case "Polar":
+		return pp.NewPolarPaymentProvider(p.ClientSecret)
+	case "Paddle":
+		return pp.NewPaddlePaymentProvider(p.ClientSecret)
+	case "FastSpring":
+		return pp.NewFastSpringPaymentProvider(p.ClientId, p.ClientSecret, p.Host)
+	case "Lemon Squeezy":
+		return pp.NewLemonSqueezyPaymentProvider(p.ClientId, p.ClientSecret)
+	case "Adyen":
+		return pp.NewAdyenPaymentProvider(p.ClientSecret, p.ClientId2)
+	default:
 		return nil, fmt.Errorf("the payment provider type: %s is not supported", p.Type)
 	}
 }
